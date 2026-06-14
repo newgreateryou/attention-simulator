@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attention Choice Simulator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            max-width: 480px;
+            width: 100%;
+            border: 1px solid #eee;
+        }
+        h2 {
+            margin-top: 0;
+            color: #111;
+            font-size: 22px;
+            text-align: center;
+        }
+        p.subtitle {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 25px;
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        label span {
+            font-weight: normal;
+            color: #666;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin: 0;
+            accent-color: #000;
+        }
+        .meter-container {
+            background: #f0f0f0;
+            border-radius: 8px;
+            height: 24px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        .meter-bar {
+            height: 100%;
+            width: 50%;
+            background: #000;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        .labels-container {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .verdict-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f5f5f5;
+            border-left: 4px solid #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .verdict-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Attention Choice Simulator</h2>
+    <p class="subtitle">See how your brain decides between the scroll and the page.</p>
+    
+    <div class="control-group">
+        <label>Cognitive Fatigue <span id="fatigue-val">50%</span></label>
+        <input type="range" id="fatigue" min="0" max="100" value="50">
+    </div>
+    
+    <div class="control-group">
+        <label>Algorithmic Temptation <span id="temptation-val">70%</span></label>
+        <input type="range" id="temptation" min="0" max="100" value="70">
+    </div>
+    
+    <div class="control-group">
+        <label>Book Friction / Complexity <span id="friction-val">40%</span></label>
+        <input type="range" id="friction" min="0" max="100" value="40">
+    </div>
+    
+    <div class="meter-container">
+        <div class="meter-bar" id="meter"></div>
+    </div>
+    <div class="labels-container">
+        <span style="color: #444;">Fiction Immersion</span>
+        <span style="color: #444;">Mindless Scroll</span>
+    </div>
+    
+    <div class="verdict-box">
+        <div class="verdict-title" id="verdict-header">Analyzing...</div>
+        <div id="verdict-text">Adjust the sliders to simulate your current environment.</div>
+    </div>
+</div>
+
+<script>
+    const fatigueIn = document.getElementById('fatigue');
+    const temptationIn = document.getElementById('temptation');
+    const frictionIn = document.getElementById('friction');
+    
+    const fatigueVal = document.getElementById('fatigue-val');
+    const temptationVal = document.getElementById('temptation-val');
+    const frictionVal = document.getElementById('friction-val');
+    
+    const meter = document.getElementById('meter');
+    const verdictHeader = document.getElementById('verdict-header');
+    const verdictText = document.getElementById('verdict-text');
+
+    function calculateChoice() {
+        const F = parseInt(fatigueIn.value);
+        const T = parseInt(temptationIn.value);
+        const B = parseInt(frictionIn.value);
+        
+        fatigueVal.innerText = F + '%';
+        temptationVal.innerText = T + '%';
+        frictionVal.innerText = B + '%';
+        
+        // Algorithm: Calculate the pull towards scrolling vs reading
+        // Scrolling pull increases with high fatigue and high app temptation
+        const scrollPull = (F * 0.4) + (T * 0.6);
+        // Reading pull increases with low fatigue and low book friction
+        const readPull = ((100 - F) * 0.5) + ((100 - B) * 0.5);
+        
+        // Calculate the percentage of total pull favoring the scroll
+        const totalPull = scrollPull + readPull;
+        const scrollPercent = totalPull > 0 ? (scrollPull / totalPull) * 100 : 50;
+        
+        meter.style.width = scrollPercent + '%';
+        
+        if (scrollPercent > 65) {
+            meter.style.backgroundColor = '#e056fd'; // Pink/Purple for heavy tech pull
+            verdictHeader.innerText = "Verdict: The Mindless Scroll Loop";
+            verdictText.innerText = "Your cognitive reserves are too low to overcome the combination of app optimization and book complexity. The phone wins easily.";
+        } else if (scrollPercent < 40) {
+            meter.style.backgroundColor = '#22a6b3'; // Clean teal for focus
+            verdictHeader.innerText = "Verdict: Deep Fiction Immersion";
+            verdictText.innerText = "Success! Low fatigue, reduced phone temptation, or an accessible book make the high-reward cognitive depth of reading achievable.";
+        } else {
+            meter.style.backgroundColor = '#718093'; // Neutral gray for execution boundary
+            verdictHeader.innerText = "Verdict: The Willpower Battleground";
+            verdictText.innerText = "You are sitting right on the fence. You'll stare at the book cover for ten minutes, check your notifications twice, and feel mildly guilty either way.";
+        }
+    }
+
+    [fatigueIn, temptationIn, frictionIn].forEach(input => {
+        input.addEventListener('input', calculateChoice);
+    });
+
+    // Run once on load
+    calculateChoice();
+</script>
+
+</body>
+</html>
